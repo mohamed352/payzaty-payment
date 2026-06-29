@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Cancelled — Payzaty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #000000;
+      --bg-card: #111111;
+      --border: #333333;
+      --text-primary: #ffffff;
+      --text-secondary: #aaaaaa;
+      --text-muted: #777777;
+      --error: #ff4444;
+      --radius: 8px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 28px;
+    }
+
+    .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 24px;
+      background: rgba(255, 68, 68, 0.12);
+      border: 1px solid rgba(255, 68, 68, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon svg {
+      width: 28px;
+      height: 28px;
+      color: var(--error);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .details {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: left;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .details.visible {
+      display: block;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: var(--text-muted);
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .status-failed {
+      color: var(--error);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--text-primary);
+      color: #000000;
+      text-decoration: none;
+      border-radius: var(--radius);
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.15s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </div>
+
+      <h1 class="title">Payment not completed</h1>
+      <p class="subtitle" id="subtitle">The payment could not be completed. No amount has been charged. You can try again whenever you are ready.</p>
+
+      <div id="details" class="details">
+        <div class="detail-row">
+          <span class="detail-label">Checkout ID</span>
+          <span class="detail-value" id="checkout-id">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Reference</span>
+          <span class="detail-value" id="reference">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status</span>
+          <span class="detail-value status-failed" id="status">—</span>
+        </div>
+      </div>
+
+      <a href="/" class="btn">Try Again</a>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const checkoutId = params.get('checkout_id') || params.get('id');
+      const reference = params.get('reference');
+      const state = params.get('state');
+      const error = params.get('error');
+      const cancelled = params.get('cancelled') === 'true';
+
+      const detailsEl = document.getElementById('details');
+
+      if (checkoutId || reference || state) {
+        detailsEl.classList.add('visible');
+        if (checkoutId) document.getElementById('checkout-id').textContent = checkoutId;
+        if (reference) document.getElementById('reference').textContent = reference;
+        if (state) document.getElementById('status').textContent = state;
+      }
+
+      if (cancelled) {
+        document.querySelector('.title').textContent = 'Payment cancelled';
+        document.getElementById('subtitle').textContent = 'You cancelled the payment. No amount has been charged. You can try again whenever you are ready.';
+      } else if (state) {
+        document.getElementById('subtitle').textContent = `Payzaty reported the payment status as "${state}". No amount has been charged. You can try again whenever you are ready.`;
+      } else if (error) {
+        document.getElementById('subtitle').textContent = 'We could not verify the payment status, so we are showing this as not completed to be safe.';
+      }
+    })();
+  </script>
+</body>
+</html>
